@@ -177,23 +177,38 @@ function loadGooglePlaces() {
 
   const script = document.createElement("script");
   script.src = `https://maps.googleapis.com/maps/api/js?key=${CONFIG.googleMapsApiKey}&libraries=places&callback=onGoogleMapsReady`;
+  script.async = true;
   script.defer = true;
   script.dataset.google = "places";
   script.onerror = () => {
     hint.textContent = "Failed to load Google Places.";
   };
+  script.onload = () => {
+    if (!(window.google && google.maps && google.maps.places)) {
+      hint.textContent = "Google Places loaded but not available. Check API key restrictions.";
+      console.warn("Google Places not available after load");
+      return;
+    }
+    // onGoogleMapsReady will also run; this ensures we initialize even if callback is blocked.
+    initAutocomplete();
+  };
   window.onGoogleMapsReady = () => {
     initAutocomplete();
-    hint.textContent = "Autocomplete ready. Pick a suggested place.";
   };
   document.head.appendChild(script);
 }
 
 function initAutocomplete() {
   const input = document.getElementById("location");
-  autocomplete = new google.maps.places.Autocomplete(input, {
-    fields: ["place_id", "name", "formatted_address", "geometry"],
-  });
+  if (!google || !google.maps || !google.maps.places) {
+    const hint = document.getElementById("places-hint");
+    hint.textContent = "Google Places is unavailable (check API key/billing).";
+    console.warn("Google Places objects missing");
+    return;
+  }
+
+  autocomplete = new google.maps.places.Autocomplete(input);
+  document.getElementById("places-hint").textContent = "Start typing to see suggestions.";
 
   autocomplete.addListener("place_changed", () => {
     const place = autocomplete.getPlace();
@@ -201,7 +216,8 @@ function initAutocomplete() {
       selectedPlace = null;
       return;
     }
-    const description = place.formatted_address || place.name || input.value;
+    const description =
+      place.formatted_address || place.name || (place.description ? place.description : input.value);
     selectedPlace = {
       place_id: place.place_id,
       description,
