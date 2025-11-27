@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Report Grab Scam Taxi</title>
+  </head>
+  <body>
+    <h1>Report Grab Scam Taxi</h1>
+    <p>Share plates, location, and time. No login needed.</p>
+
+    <h2>Add a report</h2>
+    <form id="report-form">
+      <div>
+        <label for="license-plate">License plate</label><br>
+        <input id="license-plate" name="license_plate" type="text" autocomplete="off" required placeholder="e.g. SFP1234X">
+      </div>
+      <div>
+        <label for="location">Location (Google Places autocomplete)</label><br>
+        <input id="location" name="location" type="text" placeholder="Type a place name or address" autocomplete="off">
+        <div id="places-hint">Loading Google Places…</div>
+      </div>
+      <div>
+        <label for="reported-at">Time seen</label><br>
+        <input id="reported-at" name="reported_at" type="datetime-local" required>
+      </div>
+      <div>
+        <button type="submit">Report this plate</button>
+      </div>
+      <p id="form-status"></p>
+    </form>
+
+    <h2>Most reported plates</h2>
+    <p>Sorted by number of reports. Filter by plate, location, or time.</p>
+    <button id="refresh" type="button">Refresh list</button>
+
+    <div>
+      <input id="filter-plate" type="text" placeholder="Filter by license plate">
+      <input id="filter-location" type="text" placeholder="Filter by location text">
+      <input id="filter-time" type="text" placeholder="Filter by time (YYYY-MM-DD)">
+    </div>
+
+    <table border="1" cellpadding="6">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>License plate</th>
+          <th>Reports</th>
+          <th>Last seen location</th>
+          <th>Last reported time</th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        <tr>
+          <td colspan="5">No reports yet</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
